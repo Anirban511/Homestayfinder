@@ -1,0 +1,33 @@
+# Render Blueprint. Render looks for this file at the repository root.
+databases:
+  - name: homestayfinder-db
+    plan: free
+    databaseName: homestayfinder
+    user: homestayfinder
+
+services:
+  - type: web
+    name: homestayfinder-api
+    runtime: python
+    plan: free
+    rootDir: homestay-fastapi/backend
+    buildCommand: pip install -r requirements.txt
+    # Render sits in front of the app as a proxy. Trusting its forwarded headers
+    # makes rate limiting apply per visitor instead of to everyone at once.
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips='*'
+    healthCheckPath: /api/health
+    envVars:
+      # The pinned dependencies have no builds for Python 3.13 and newer.
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: homestayfinder-db
+          property: connectionString
+      # Your Vercel production URL (comma-separated for more than one).
+      - key: CLIENT_URLS
+        sync: false
+      - key: PAYMENT_MODE
+        value: stub

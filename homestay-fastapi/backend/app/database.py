@@ -14,7 +14,7 @@ if db_url.startswith("postgres://"):
 # check_same_thread is only needed for SQLite.
 connect_args = {"check_same_thread": False} if db_url.startswith("sqlite") else {}
 
-engine = create_engine(db_url, connect_args=connect_args)
+engine = create_engine(db_url, connect_args=connect_args, pool_pre_ping=True)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 

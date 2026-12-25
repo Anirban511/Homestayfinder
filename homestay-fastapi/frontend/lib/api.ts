@@ -1,12 +1,15 @@
 // Typed API client. A single fetch wrapper attaches the JWT and parses JSON,
 // with one typed helper per endpoint group.
 import type {
-  Analytics, AdminStats, Booking, PaymentIntent, Place, SearchParams, User,
+  Analytics, AdminStats, Booking, Contact, Conversation, Message, NotificationList,
+  PaymentIntent, Place, SearchParams, User,
 } from "./types";
 
 const BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 const TOKEN_KEY = "hsf_token";
+// Window event that tells the nav badge to clear.
+export const NOTIFICATIONS_READ = "notifications-read";
 
 export function getToken(): string | null {
   if (typeof window === "undefined") return null;
@@ -17,6 +20,21 @@ export function setToken(token: string): void {
 }
 export function clearToken(): void {
   window.localStorage.removeItem(TOKEN_KEY);
+}
+
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
+
+// FastAPI sends a string for app errors and a list for validation errors.
+function errorMessage(detail: unknown, status: number): string {
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail)) {
+    return detail.map((d: { msg: string }) => d.msg.replace(/^Value error, /, "")).join("; ");
+  }
+  return `Request failed: ${status}`;
 }
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -30,7 +48,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const res = await fetch(`${BASE}${path}`, { ...options, headers });
   if (!res.ok) {
     const detail = await res.json().catch(() => ({}));
-    throw new Error((detail as { detail?: string }).detail || `Request failed: ${res.status}`);
+    throw new ApiError(errorMessage((detail as { detail?: unknown }).detail, res.status), res.status);
   }
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
@@ -68,6 +86,17 @@ export const api = {
     request<PaymentIntent>("/api/payments/create-intent", { method: "POST", body: JSON.stringify({ booking_id }) }),
   confirmPayment: (payment_id: number) =>
     request<{ ok: boolean }>("/api/payments/confirm", { method: "POST", body: JSON.stringify({ payment_id }) }),
+
+  // messages
+  inbox: () => request<Conversation[]>("/api/messages"),
+  contact: (userId: number) => request<Contact>(`/api/messages/contacts/${userId}`),
+  thread: (userId: number) => request<Message[]>(`/api/messages/${userId}`),
+  sendMessage: (recipient_id: number, text: string) =>
+    request<Message>("/api/messages", { method: "POST", body: JSON.stringify({ recipient_id, text }) }),
+
+  // notifications
+  notifications: () => request<NotificationList>("/api/notifications"),
+  readAllNotifications: () => request<{ ok: boolean }>("/api/notifications/read-all", { method: "PUT" }),
 
   // admin / analytics
   adminStats: () => request<AdminStats>("/api/admin/stats"),

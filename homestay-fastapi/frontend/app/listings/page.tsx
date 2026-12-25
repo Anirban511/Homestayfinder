@@ -14,14 +14,26 @@ export default function ListingsPage() {
   const [maxPrice, setMaxPrice] = useState("");
   const [showForm, setShowForm] = useState(false);
 
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  async function show(request: Promise<Place[]>) {
+    setError("");
+    try {
+      setPlaces(await request);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load listings");
+    }
+    setLoading(false);
+  }
   async function load() {
-    setPlaces(await api.listPlaces());
+    await show(api.listPlaces());
   }
   useEffect(() => { void load(); }, []);
 
   async function search(e: React.FormEvent) {
     e.preventDefault();
-    setPlaces(await api.searchPlaces({
+    await show(api.searchPlaces({
       q: q || undefined,
       min_price: minPrice ? Number(minPrice) : undefined,
       max_price: maxPrice ? Number(maxPrice) : undefined,
@@ -66,7 +78,9 @@ export default function ListingsPage() {
           </Link>
         ))}
       </div>
-      {places.length === 0 && <p className="text-gray-500">No listings found.</p>}
+      {loading && <p className="text-gray-500">Loading listings... a sleeping server can take a minute.</p>}
+      {error && <p className="text-primary">{error}</p>}
+      {!loading && !error && places.length === 0 && <p className="text-gray-500">No listings found.</p>}
     </div>
   );
 }
@@ -77,13 +91,20 @@ function AddListing({ onCreated }: { onCreated: () => void }) {
   const [price, setPrice] = useState("");
   const [guests, setGuests] = useState("2");
 
+  const [error, setError] = useState("");
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    await api.createPlace({
-      title, address, price: Number(price), max_guests: Number(guests), description: "",
-    });
-    setTitle(""); setAddress(""); setPrice("");
-    onCreated();
+    setError("");
+    try {
+      await api.createPlace({
+        title, address, price: Number(price), max_guests: Number(guests), description: "",
+      });
+      setTitle(""); setAddress(""); setPrice("");
+      onCreated();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not create the listing");
+    }
   }
 
   return (
@@ -92,6 +113,7 @@ function AddListing({ onCreated }: { onCreated: () => void }) {
       <input placeholder="Address / city" value={address} onChange={(e) => setAddress(e.target.value)} required />
       <input type="number" placeholder="Price per night" value={price} onChange={(e) => setPrice(e.target.value)} required />
       <input type="number" placeholder="Max guests" value={guests} onChange={(e) => setGuests(e.target.value)} />
+      {error && <p className="text-primary text-sm sm:col-span-2">{error}</p>}
       <button className="btn sm:col-span-2">Create listing</button>
     </form>
   );

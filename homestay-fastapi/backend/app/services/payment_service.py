@@ -12,7 +12,11 @@ class PaymentService:
     def __init__(self) -> None:
         self.mode = settings.PAYMENT_MODE  # "stub" or "real"
         self._stripe = None
-        if self.mode == "real" and settings.STRIPE_SECRET_KEY:
+        if self.mode not in ("stub", "real"):
+            raise RuntimeError(f"PAYMENT_MODE must be 'stub' or 'real', got {self.mode!r}")
+        if self.mode == "real":
+            if not settings.STRIPE_SECRET_KEY:
+                raise RuntimeError("PAYMENT_MODE=real requires STRIPE_SECRET_KEY")
             import stripe
             stripe.api_key = settings.STRIPE_SECRET_KEY
             self._stripe = stripe
@@ -20,7 +24,7 @@ class PaymentService:
     def create_intent(self, amount: float, booking_id: int) -> dict:
         """Create a payment intent. Returns a provider reference + client secret."""
         cents = max(1, int(round(amount * 100)))
-        if self.mode == "real" and self._stripe:
+        if self.mode == "real":
             intent = self._stripe.PaymentIntent.create(
                 amount=cents, currency="usd",
                 metadata={"booking_id": str(booking_id)},
@@ -32,7 +36,7 @@ class PaymentService:
 
     def confirm(self, provider_ref: str) -> bool:
         """Confirm a payment. The stub always succeeds; real mode would verify."""
-        if self.mode == "real" and self._stripe:
+        if self.mode == "real":
             intent = self._stripe.PaymentIntent.retrieve(provider_ref)
             return intent.status == "succeeded"
         return True
