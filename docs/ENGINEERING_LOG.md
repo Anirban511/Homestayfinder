@@ -17,6 +17,18 @@ starting point is commit `3cb65b0`.
 | `runall.sh` failed on Windows and was not executable | Looked only for `bin/activate`; file mode 644 | Also checks `Scripts/`; mode 755; LF endings enforced | None |
 | Container ignored the platform's port; secrets could be copied into the image | Port hardcoded, no `.dockerignore` | Uses `$PORT`; added `.dockerignore` | None |
 
+## Running the API on Vercel
+
+Render sign-up was blocked, so the API also has to run as a Vercel function.
+
+| Risk | Change | Tradeoff |
+|---|---|---|
+| SQLite files vanish between requests | Startup fails without PostgreSQL | Needs a hosted database |
+| The default signing secret is public | Startup fails without `JWT_SECRET` | One more required setting |
+| A connection pool per short-lived copy exhausts the database | `NullPool`; use the provider's pooler | A new connection per request |
+| Visitors behind the proxy share an address | Rate limit reads `x-forwarded-for`, which Vercel sets | Counted per copy, so it only slows abuse |
+| Default Python may be too new for the pins | `.python-version` set to 3.12 | Upgrade the pins before moving on |
+
 ## Correctness and security
 
 | What was breaking | Impact | Change | Tradeoff |
@@ -47,7 +59,7 @@ starting point is commit `3cb65b0`.
 
 | Before | After |
 |---|---|
-| 8 tests, SQLite only, run by hand | 32 tests, SQLite and PostgreSQL, run in CI |
+| 8 tests, SQLite only, run by hand | 36 tests, SQLite and PostgreSQL, run in CI |
 
 - Rate-limit counters leaked between tests; once the suite passed 100 requests,
   unrelated tests failed with 429. They are now reset for each test.

@@ -76,7 +76,7 @@ cd homestay-fastapi/backend
 pytest
 ```
 
-The 32 tests cover auth, listings, search, booking rules, payments (including
+The 36 tests cover auth, listings, search, booking rules, payments (including
 the Stripe code path with the Stripe API faked), messaging, notifications,
 admin access, rate limiting and configuration. CI runs them on SQLite and
 PostgreSQL, and typechecks and builds the frontend.
@@ -86,10 +86,26 @@ throwaway database: the tests drop its tables.
 
 ## Deployment
 
-The API runs on [Render](https://render.com) and the web app on
-[Vercel](https://vercel.com).
+The web app runs on [Vercel](https://vercel.com). The API runs either on Vercel
+or on [Render](https://render.com).
 
-### 1. API on Render
+### All on Vercel (no payment card needed)
+
+Create two projects from this repo, plus a hosted PostgreSQL database such as
+[Neon](https://neon.tech) or [Supabase](https://supabase.com).
+
+| Project | Root Directory | Environment variables |
+|---------|----------------|-----------------------|
+| API | `homestay-fastapi/backend` | `DATABASE_URL` (the pooled connection string), `JWT_SECRET` (a long random string), `CLIENT_URLS` (the web app's URL), `PAYMENT_MODE=stub` |
+| Web app | `homestay-fastapi/frontend` | `NEXT_PUBLIC_API_URL` (the API's URL) |
+
+The API refuses to start on Vercel without a real `JWT_SECRET` and a PostgreSQL
+`DATABASE_URL`. Variables apply to new deployments, so redeploy after changing one.
+The rate limit is counted per running copy of the API.
+
+### API on Render instead
+
+#### 1. Create the service
 
 1. In Render, choose **New > Blueprint** and select your copy of this repo.
    Render reads [`render.yaml`](render.yaml) and creates the web service and a
@@ -99,7 +115,7 @@ The API runs on [Render](https://render.com) and the web app on
 3. Check that `https://<your-service>.onrender.com/api/health` returns
    `"status":"ok"`.
 
-### 2. Web app on Vercel
+#### 2. Point the web app at it
 
 1. Choose **Add New > Project** and import the repo.
 2. Set **Root Directory** to `homestay-fastapi/frontend`.
