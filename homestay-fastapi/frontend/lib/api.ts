@@ -1,12 +1,15 @@
 // Typed API client. A single fetch wrapper attaches the JWT and parses JSON,
 // with one typed helper per endpoint group.
 import type {
-  Analytics, AdminStats, Booking, PaymentIntent, Place, SearchParams, User,
+  Analytics, AdminStats, Booking, Contact, Conversation, Message, NotificationList,
+  PaymentIntent, Place, SearchParams, User,
 } from "./types";
 
 const BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 const TOKEN_KEY = "hsf_token";
+// Window event that tells the nav badge to clear.
+export const NOTIFICATIONS_READ = "notifications-read";
 
 export function getToken(): string | null {
   if (typeof window === "undefined") return null;
@@ -83,6 +86,17 @@ export const api = {
     request<PaymentIntent>("/api/payments/create-intent", { method: "POST", body: JSON.stringify({ booking_id }) }),
   confirmPayment: (payment_id: number) =>
     request<{ ok: boolean }>("/api/payments/confirm", { method: "POST", body: JSON.stringify({ payment_id }) }),
+
+  // messages
+  inbox: () => request<Conversation[]>("/api/messages"),
+  contact: (userId: number) => request<Contact>(`/api/messages/contacts/${userId}`),
+  thread: (userId: number) => request<Message[]>(`/api/messages/${userId}`),
+  sendMessage: (recipient_id: number, text: string) =>
+    request<Message>("/api/messages", { method: "POST", body: JSON.stringify({ recipient_id, text }) }),
+
+  // notifications
+  notifications: () => request<NotificationList>("/api/notifications"),
+  readAllNotifications: () => request<{ ok: boolean }>("/api/notifications/read-all", { method: "PUT" }),
 
   // admin / analytics
   adminStats: () => request<AdminStats>("/api/admin/stats"),

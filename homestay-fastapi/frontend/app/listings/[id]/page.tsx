@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
@@ -57,6 +58,11 @@ export default function PlaceDetailPage() {
         <p className="text-gray-500">{place.address}</p>
         <p className="mt-4">{place.description || "A lovely place to stay."}</p>
         <p className="mt-2 text-sm text-gray-500">Up to {place.max_guests} guests</p>
+        {user && user.id !== place.owner_id && (
+          <Link href={`/messages/${place.owner_id}`} className="inline-block mt-3 bg-gray-100 rounded-xl py-2 px-4">
+            Message host
+          </Link>
+        )}
       </div>
 
       <form onSubmit={bookAndPay} className="card h-fit">

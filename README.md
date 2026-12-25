@@ -6,12 +6,12 @@
 A full-stack homestay booking platform: search stays, list your own, book and
 pay, and track the marketplace from an admin dashboard.
 
-**Stack:** FastAPI, SQLAlchemy, Next.js 14, TypeScript, Tailwind CSS.
+**Stack:** FastAPI, SQLAlchemy, Next.js 16, React 19, TypeScript, Tailwind CSS.
 SQLite locally, PostgreSQL in production. No API keys are needed to run it.
 
 ## Quick start
 
-You need **Python 3.11 or 3.12** and **Node.js 18.17 or newer**.
+You need **Python 3.11 or 3.12** and **Node.js 20.9 or newer**.
 
 ```bash
 git clone https://github.com/Anirban511/Homestayfinder.git
@@ -66,8 +66,8 @@ npm run dev
 | Booking with date, capacity and double-booking checks | ✅ | ✅ |
 | Payments (simulated, or Stripe on the server side) | ✅ | simulated only |
 | Admin analytics | ✅ | ✅ |
-| Notifications | ✅ | not yet |
-| Host and guest messaging | ✅ | not yet |
+| Notifications with unread badge | ✅ | ✅ |
+| Host and guest messaging | ✅ | ✅ |
 
 ## Tests
 
@@ -76,7 +76,7 @@ cd homestay-fastapi/backend
 pytest
 ```
 
-The 29 tests cover auth, listings, search, booking rules, payments (including
+The 35 tests cover auth, listings, search, booking rules, payments (including
 the Stripe code path with the Stripe API faked), messaging, notifications,
 admin access, rate limiting and configuration. CI runs them on SQLite and
 PostgreSQL, and typechecks and builds the frontend.
@@ -113,8 +113,8 @@ The API runs on [Render](https://render.com) and the web app on
   takes up to a minute. To keep it awake, add a GitHub repository variable
   `API_URL` with your Render URL. This turns on the
   [keep-alive workflow](.github/workflows/keepalive.yml).
-- Render's free PostgreSQL databases expire after a limited period. Check
-  Render's current pricing before relying on one.
+- Render's free PostgreSQL databases expire 30 days after creation. Upgrade the
+  database or move to another provider to keep the data.
 
 ### Troubleshooting
 
@@ -156,14 +156,15 @@ homestay-fastapi/
 
 ## Known limitations and roadmap
 
-- The web app has no screens for messaging or notifications yet.
 - Live card payments need Stripe Elements in the web app and a Stripe webhook,
   including refunds for a payment that loses a race for the same dates.
 - Vercel preview URLs are allowed by a pattern that matches any `*.vercel.app`
   site. Narrow it in `app/main.py` before handling real user data.
 - Tables are created at startup. Add Alembic migrations before changing the schema.
 - The rate limiter is in memory, so each server instance counts separately.
-- Next.js 14 has open security advisories that need a major version upgrade.
+
+What was fixed and the reasoning behind each choice is in the
+[engineering log](docs/ENGINEERING_LOG.md).
 
 ## License
 

@@ -62,3 +62,35 @@ export interface SearchParams {
   max_price?: number;
   guests?: number;
 }
+
+export interface Contact {
+  user_id: number;
+  name: string;
+}
+
+export interface Conversation extends Contact {
+  last_text: string;
+  last_at: string | null;
+}
+
+export interface Message {
+  id: number;
+  sender_id: number;
+  recipient_id: number;
+  text: string;
+  created_at: string | null;
+}
+
+export interface Notification {
+  id: number;
+  type: string;
+  title: string;
+  body: string;
+  read: boolean;
+  created_at: string | null;
+}
+
+export interface NotificationList {
+  items: Notification[];
+  unread: number;
+}
