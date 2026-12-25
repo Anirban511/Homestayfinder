@@ -47,7 +47,7 @@ starting point is commit `3cb65b0`.
 
 | Before | After |
 |---|---|
-| 8 tests, SQLite only, run by hand | 35 tests, SQLite and PostgreSQL, run in CI |
+| 8 tests, SQLite only, run by hand | 32 tests, SQLite and PostgreSQL, run in CI |
 
 - Rate-limit counters leaked between tests; once the suite passed 100 requests,
   unrelated tests failed with 429. They are now reset for each test.
