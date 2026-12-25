@@ -2,6 +2,11 @@
 import os
 from functools import lru_cache
 
+from dotenv import load_dotenv
+
+# Read .env from the working directory. Real environment variables take priority.
+load_dotenv(".env")
+
 
 class Settings:
     # Database. Defaults to local SQLite; set DATABASE_URL to Postgres in prod.

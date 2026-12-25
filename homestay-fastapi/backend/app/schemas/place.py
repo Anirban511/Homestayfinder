@@ -1,13 +1,13 @@
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class PlaceCreate(BaseModel):
-    title: str
-    address: str
+    title: str = Field(min_length=1)
+    address: str = Field(min_length=1)
     description: str = ""
-    price: float
-    max_guests: int = 1
+    price: float = Field(gt=0)
+    max_guests: int = Field(default=1, ge=1)
     photo: str = ""
 
 

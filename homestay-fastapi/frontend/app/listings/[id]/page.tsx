@@ -17,9 +17,11 @@ export default function PlaceDetailPage() {
   const [checkOut, setCheckOut] = useState("");
   const [guests, setGuests] = useState("1");
   const [status, setStatus] = useState("");
+  const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
-    if (!Number.isNaN(id)) void api.getPlace(id).then(setPlace);
+    if (Number.isNaN(id)) setLoadError("Listing not found");
+    else api.getPlace(id).then(setPlace).catch((e: Error) => setLoadError(e.message));
   }, [id]);
 
   // Booking -> payment flow. The booking is created, then a payment intent,
@@ -42,6 +44,7 @@ export default function PlaceDetailPage() {
     }
   }
 
+  if (loadError) return <p className="text-primary">{loadError}</p>;
   if (!place) return <p className="text-gray-500">Loading...</p>;
 
   return (
@@ -63,7 +66,7 @@ export default function PlaceDetailPage() {
         <label className="text-sm text-gray-600">Check out</label>
         <input type="date" value={checkOut} onChange={(e) => setCheckOut(e.target.value)} required />
         <label className="text-sm text-gray-600">Guests</label>
-        <input type="number" min={1} value={guests} onChange={(e) => setGuests(e.target.value)} />
+        <input type="number" min={1} max={place.max_guests} value={guests} onChange={(e) => setGuests(e.target.value)} />
         <button className="btn w-full mt-4">Book &amp; pay</button>
         {status && <p className="text-sm mt-3 text-gray-600">{status}</p>}
         <p className="text-xs text-amber-700 bg-amber-50 rounded-lg p-2 mt-3">

@@ -7,8 +7,10 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 echo "==> Backend setup"
 cd "$ROOT/backend"
-[ -d .venv ] || python3 -m venv .venv
-source .venv/bin/activate
+PYTHON="$(command -v python3 >/dev/null && python3 -V >/dev/null 2>&1 && echo python3 || echo python)"
+[ -d .venv ] || "$PYTHON" -m venv .venv
+# Windows (Git Bash) puts the activate script in Scripts/, not bin/.
+source .venv/bin/activate 2>/dev/null || source .venv/Scripts/activate
 pip install -q -r requirements.txt
 [ -f .env ] || cp .env.example .env
 echo "==> Starting API on http://localhost:8000"

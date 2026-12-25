@@ -3,11 +3,19 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.deps import get_current_user
-from app.models import Booking, Notification, Payment, User
+from app.models import Booking, Notification, Payment, Place, User
 from app.schemas.payment import PaymentConfirm, PaymentCreate, PaymentOut
+from app.services.availability import dates_taken
 from app.services.payment_service import payment_service
 
 router = APIRouter(prefix="/api/payments", tags=["payments"])
+
+
+def _ensure_payable(db: Session, booking: Booking) -> None:
+    if booking.payment_status == "paid":
+        raise HTTPException(status_code=409, detail="Booking is already paid")
+    if dates_taken(db, booking.place_id, booking.check_in, booking.check_out):
+        raise HTTPException(status_code=409, detail="Those dates are already booked")
 
 
 @router.get("/config")
@@ -23,6 +31,7 @@ def create_intent(payload: PaymentCreate, db: Session = Depends(get_db),
         raise HTTPException(status_code=404, detail="Booking not found")
     if booking.user_id != current.id:
         raise HTTPException(status_code=403, detail="Not your booking")
+    _ensure_payable(db, booking)
 
     intent = payment_service.create_intent(booking.price, booking.id)
     payment = Payment(
@@ -47,13 +56,19 @@ def confirm(payload: PaymentConfirm, db: Session = Depends(get_db),
     if payment.user_id != current.id:
         raise HTTPException(status_code=403, detail="Not your payment")
 
+    booking = db.query(Booking).filter(Booking.id == payment.booking_id).first()
+    # Lock the listing so two confirmations can't both take the same dates
+    # (Postgres; SQLite ignores the lock).
+    db.query(Place).filter(Place.id == booking.place_id).with_for_update().first()
+    db.refresh(booking)
+    _ensure_payable(db, booking)
+
     if not payment_service.confirm(payment.provider_ref):
         payment.status = "failed"
         db.commit()
         raise HTTPException(status_code=402, detail="Payment failed")
 
     payment.status = "succeeded"
-    booking = db.query(Booking).filter(Booking.id == payment.booking_id).first()
     booking.payment_status = "paid"
     booking.status = "confirmed"
     db.add(Notification(

@@ -5,6 +5,7 @@ from app.database import get_db
 from app.deps import get_current_user
 from app.models import Booking, Notification, Place, User
 from app.schemas.booking import BookingCreate, BookingOut
+from app.services.availability import dates_taken
 
 router = APIRouter(prefix="/api/bookings", tags=["bookings"])
 
@@ -15,6 +16,11 @@ def create_booking(payload: BookingCreate, db: Session = Depends(get_db),
     place = db.query(Place).filter(Place.id == payload.place_id).first()
     if not place:
         raise HTTPException(status_code=404, detail="Place not found")
+
+    if payload.guests > place.max_guests:
+        raise HTTPException(status_code=422, detail=f"This place sleeps at most {place.max_guests}")
+    if dates_taken(db, place.id, payload.check_in, payload.check_out):
+        raise HTTPException(status_code=409, detail="Those dates are already booked")
 
     nights = max(1, (payload.check_out - payload.check_in).days)
     booking = Booking(

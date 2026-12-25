@@ -1,0 +1,17 @@
+# Optional: keeps a free Render service awake. To enable it, add a repository
+# variable named API_URL (Settings > Secrets and variables > Actions).
+name: Keep API awake
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    if: vars.API_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS --retry 3 --max-time 60 "$API_URL/api/health"
+        env:
+          API_URL: ${{ vars.API_URL }}

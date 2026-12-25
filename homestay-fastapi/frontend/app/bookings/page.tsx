@@ -9,8 +9,16 @@ export default function BookingsPage() {
   const { user, ready } = useAuth();
   const [bookings, setBookings] = useState<Booking[]>([]);
 
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
   useEffect(() => {
-    if (user) void api.myBookings().then(setBookings);
+    if (user) {
+      api.myBookings()
+        .then(setBookings)
+        .catch((e: Error) => setError(e.message))
+        .finally(() => setLoading(false));
+    }
   }, [user]);
 
   if (ready && !user) return <p className="text-gray-500">Please log in to see your trips.</p>;
@@ -18,7 +26,9 @@ export default function BookingsPage() {
   return (
     <div>
       <h1 className="text-2xl font-bold mb-4">My trips</h1>
-      {bookings.length === 0 && <p className="text-gray-500">No bookings yet.</p>}
+      {loading && <p className="text-gray-500">Loading...</p>}
+      {error && <p className="text-primary">{error}</p>}
+      {!loading && !error && bookings.length === 0 && <p className="text-gray-500">No bookings yet.</p>}
       <div className="space-y-3">
         {bookings.map((b) => (
           <div key={b.id} className="card flex justify-between items-center">

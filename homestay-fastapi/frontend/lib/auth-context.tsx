@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { api, clearToken, getToken, setToken } from "./api";
+import { api, ApiError, clearToken, getToken, setToken } from "./api";
 import type { User } from "./types";
 
 interface AuthContextValue {
@@ -23,8 +23,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (getToken()) {
         try {
           setUser(await api.me());
-        } catch {
-          clearToken();
+        } catch (err) {
+          // Only a rejected token logs the user out; a sleeping or busy API doesn't.
+          if (err instanceof ApiError && err.status === 401) clearToken();
         }
       }
       setReady(true);

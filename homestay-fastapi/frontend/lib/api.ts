@@ -19,6 +19,21 @@ export function clearToken(): void {
   window.localStorage.removeItem(TOKEN_KEY);
 }
 
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
+
+// FastAPI sends a string for app errors and a list for validation errors.
+function errorMessage(detail: unknown, status: number): string {
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail)) {
+    return detail.map((d: { msg: string }) => d.msg.replace(/^Value error, /, "")).join("; ");
+  }
+  return `Request failed: ${status}`;
+}
+
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
@@ -30,7 +45,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const res = await fetch(`${BASE}${path}`, { ...options, headers });
   if (!res.ok) {
     const detail = await res.json().catch(() => ({}));
-    throw new Error((detail as { detail?: string }).detail || `Request failed: ${res.status}`);
+    throw new ApiError(errorMessage((detail as { detail?: unknown }).detail, res.status), res.status);
   }
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;

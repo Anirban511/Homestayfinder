@@ -1,10 +1,10 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import and_, or_
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.deps import get_current_user
-from app.models import Message, Notification, User
+from app.models import Message, Notification, Place, User
 from app.schemas.message import MessageCreate, MessageOut
 
 router = APIRouter(prefix="/api/messages", tags=["messages"])
@@ -13,6 +13,10 @@ router = APIRouter(prefix="/api/messages", tags=["messages"])
 @router.post("", response_model=MessageOut, status_code=201)
 def send_message(payload: MessageCreate, db: Session = Depends(get_db),
                  current: User = Depends(get_current_user)):
+    if db.get(User, payload.recipient_id) is None:
+        raise HTTPException(status_code=404, detail="Recipient not found")
+    if payload.place_id is not None and db.get(Place, payload.place_id) is None:
+        raise HTTPException(status_code=404, detail="Place not found")
     msg = Message(
         sender_id=current.id, recipient_id=payload.recipient_id,
         place_id=payload.place_id, text=payload.text,

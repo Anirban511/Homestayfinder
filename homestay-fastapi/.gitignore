@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.db
+.env
+
+# Node / Next
+node_modules/
+.next/
+.env.local
+.env
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Build and test caches
+*.tsbuildinfo
+.pytest_cache/
