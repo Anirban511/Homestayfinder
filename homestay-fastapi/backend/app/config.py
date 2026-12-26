@@ -8,12 +8,18 @@ from dotenv import load_dotenv
 load_dotenv(".env")
 
 
+DEV_JWT_SECRET = "dev-only-secret-change-me"
+
+
 class Settings:
+    # Vercel sets VERCEL=1. Each request may then run in a fresh, short-lived copy.
+    SERVERLESS: bool = os.getenv("VERCEL") == "1"
+
     # Database. Defaults to local SQLite; set DATABASE_URL to Postgres in prod.
     DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///./homestay.db")
 
     # Auth
-    JWT_SECRET: str = os.getenv("JWT_SECRET", "dev-only-secret-change-me")
+    JWT_SECRET: str = os.getenv("JWT_SECRET", DEV_JWT_SECRET)
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "1440"))
 
@@ -42,3 +48,9 @@ def get_settings() -> Settings:
 
 
 settings = get_settings()
+
+if settings.SERVERLESS:
+    if settings.JWT_SECRET == DEV_JWT_SECRET:
+        raise RuntimeError("Set JWT_SECRET: the development default is public")
+    if settings.DATABASE_URL.startswith("sqlite"):
+        raise RuntimeError("Set DATABASE_URL to Postgres: SQLite files don't persist on Vercel")

@@ -16,6 +16,9 @@ _hits: dict[str, list[float]] = defaultdict(list)
 
 def rate_limiter(request: Request) -> None:
     client = request.client.host if request.client else "unknown"
+    if settings.SERVERLESS:
+        # Vercel overwrites this header, so visitors can't fake it.
+        client = request.headers.get("x-forwarded-for", client).split(",")[0].strip()
     now = time.time()
     window = settings.RATE_LIMIT_WINDOW_SECONDS
     # Drop timestamps older than the window.
