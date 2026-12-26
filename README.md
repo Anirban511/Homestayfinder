@@ -182,6 +182,8 @@ homestay-fastapi/
 What was fixed and the reasoning behind each choice is in the
 [engineering log](docs/ENGINEERING_LOG.md).
 
+To study the project step by step, follow the [learning path](docs/LEARNING_PATH.md).
+
 ## License
 
 [MIT](LICENSE)
