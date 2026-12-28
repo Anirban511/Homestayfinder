@@ -9,6 +9,9 @@ pay, and track the marketplace from an admin dashboard.
 **Stack:** FastAPI, SQLAlchemy, Next.js 16, React 19, TypeScript, Tailwind CSS.
 SQLite locally, PostgreSQL in production. No API keys are needed to run it.
 
+**Live demo:** https://homestayfinder-web.vercel.app (payments are simulated, so
+nothing is charged). [API docs](https://homestayfinder-api.vercel.app/docs).
+
 ## Quick start
 
 You need **Python 3.11 or 3.12** and **Node.js 20.9 or newer**.
