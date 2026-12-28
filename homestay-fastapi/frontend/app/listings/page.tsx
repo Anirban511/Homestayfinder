@@ -16,6 +16,7 @@ export default function ListingsPage() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [searched, setSearched] = useState(false);
 
   async function show(request: Promise<Place[]>) {
     setError("");
@@ -27,12 +28,14 @@ export default function ListingsPage() {
     setLoading(false);
   }
   async function load() {
+    setSearched(false);
     await show(api.listPlaces());
   }
   useEffect(() => { void load(); }, []);
 
   async function search(e: React.FormEvent) {
     e.preventDefault();
+    setSearched(true);
     await show(api.searchPlaces({
       q: q || undefined,
       min_price: minPrice ? Number(minPrice) : undefined,
@@ -80,7 +83,11 @@ export default function ListingsPage() {
       </div>
       {loading && <p className="text-gray-500">Loading listings... a sleeping server can take a minute.</p>}
       {error && <p className="text-primary">{error}</p>}
-      {!loading && !error && places.length === 0 && <p className="text-gray-500">No listings found.</p>}
+      {!loading && !error && places.length === 0 && (
+        <p className="text-gray-500">
+          {searched ? "No listings match your search." : "No listings yet. Sign up and add the first one."}
+        </p>
+      )}
     </div>
   );
 }

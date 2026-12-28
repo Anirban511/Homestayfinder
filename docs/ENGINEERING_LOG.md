@@ -59,7 +59,7 @@ Render sign-up was blocked, so the API also has to run as a Vercel function.
 
 | Before | After |
 |---|---|
-| 8 tests, SQLite only, run by hand | 36 tests, SQLite and PostgreSQL, run in CI |
+| 8 tests, SQLite only, run by hand | 37 tests, SQLite and PostgreSQL, run in CI |
 
 - Rate-limit counters leaked between tests; once the suite passed 100 requests,
   unrelated tests failed with 429. They are now reset for each test.
@@ -74,6 +74,9 @@ Both apps run on Vercel: [web](https://homestayfinder-web.vercel.app) and
 PostgreSQL database. Signup, listing, messaging, notifications, booking and the
 double-booking refusal were checked in a browser on the live site. The test
 accounts were deleted afterwards.
+
+A new database is empty, so every search returned nothing. `seed_demo.py` adds
+listings marked "Sample:". The tradeoff: their demo host never answers messages.
 
 ## Not yet verified
 

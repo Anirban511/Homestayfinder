@@ -42,6 +42,8 @@ source .venv/bin/activate        # Windows Git Bash: source .venv/Scripts/activa
 python make_admin.py you@example.com
 ```
 
+To fill an empty site with sample listings, run `python seed_demo.py` in `backend/`.
+
 ### Run the two services by hand
 
 ```bash
@@ -79,7 +81,7 @@ cd homestay-fastapi/backend
 pytest
 ```
 
-The 36 tests cover auth, listings, search, booking rules, payments (including
+The 37 tests cover auth, listings, search, booking rules, payments (including
 the Stripe code path with the Stripe API faked), messaging, notifications,
 admin access, rate limiting and configuration. CI runs them on SQLite and
 PostgreSQL, and typechecks and builds the frontend.
