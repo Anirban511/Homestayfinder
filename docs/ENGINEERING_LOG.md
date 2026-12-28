@@ -87,6 +87,12 @@ listings marked "Sample:". The tradeoff: their demo host never answers messages.
 | Logging in from a listing lost your place | Return to the listing; only listing paths accepted | The chosen dates are not kept |
 | "My trips" ran one query per booking | `joinedload` | None |
 
+## Moving to Singapore
+
+| Problem | Change | Tradeoff |
+|---|---|---|
+| API and database ran in the eastern US, far from users in India | Both Vercel projects set to `sin1`; new Neon database in Singapore, data copied across and row counts compared | Slower for visitors in the Americas. The old database is kept, disconnected, as a fallback |
+
 ## Not yet verified
 
 A Render deployment, and calls to Stripe's test servers.
