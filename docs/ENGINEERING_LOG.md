@@ -67,9 +67,17 @@ Render sign-up was blocked, so the API also has to run as a Vercel function.
 - The web app has no automated tests. Its flows were checked by hand-written
   browser scripts that are not part of the repo.
 
+## Live deployment
+
+Both apps run on Vercel: [web](https://homestayfinder-web.vercel.app) and
+[API](https://homestayfinder-api.vercel.app/api/health), with a free Neon
+PostgreSQL database. Signup, listing, messaging, notifications, booking and the
+double-booking refusal were checked in a browser on the live site. The test
+accounts were deleted afterwards.
+
 ## Not yet verified
 
-A real Render or Vercel deployment, and calls to Stripe's test servers.
+A Render deployment, and calls to Stripe's test servers.
 
 ## Still to do
 
