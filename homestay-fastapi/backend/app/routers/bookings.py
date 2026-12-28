@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.database import get_db
 from app.deps import get_current_user
@@ -45,6 +45,8 @@ def create_booking(payload: BookingCreate, db: Session = Depends(get_db),
 # FEATURE: HISTORY — the current user's bookings.
 @router.get("", response_model=list[BookingOut])
 def my_bookings(db: Session = Depends(get_db), current: User = Depends(get_current_user)):
+    # joinedload fetches the listings in the same query instead of one per booking.
     return (db.query(Booking)
+            .options(joinedload(Booking.place))
             .filter(Booking.user_id == current.id)
             .order_by(Booking.created_at.desc()).all())

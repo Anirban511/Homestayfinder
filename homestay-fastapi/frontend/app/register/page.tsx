@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useState } from "react";
 import { useAuth } from "@/lib/auth-context";
+import { nextPath } from "@/lib/next";
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -18,7 +19,7 @@ export default function RegisterPage() {
     setError("");
     try {
       await register(name, email, password);
-      router.push("/listings");
+      router.push(nextPath());
     } catch (err) {
       setError(err instanceof Error ? err.message : "Registration failed");
     }
@@ -38,7 +39,8 @@ export default function RegisterPage() {
         <button className="btn w-full mt-2">Sign up</button>
       </form>
       <p className="text-sm text-gray-500 mt-3 text-center">
-        Have an account? <Link href="/login" className="text-primary">Login</Link>
+        Have an account? <Link href="/login" className="text-primary"
+                   onClick={(e) => { e.preventDefault(); router.push(`/login${window.location.search}`); }}>Login</Link>
       </p>
     </div>
   );

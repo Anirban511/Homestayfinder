@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.schemas.place import PlaceOut
@@ -22,6 +22,10 @@ class BookingCreate(BaseModel):
     def check_out_after_check_in(self):
         if self.check_out <= self.check_in:
             raise ValueError("check_out must be after check_in")
+        # One day of slack: a visitor's "today" can be "yesterday" in UTC.
+        earliest = datetime.now(timezone.utc).date() - timedelta(days=1)
+        if self.check_in.date() < earliest:
+            raise ValueError("check_in can't be in the past")
         return self
 
 

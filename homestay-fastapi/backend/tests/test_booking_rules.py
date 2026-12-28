@@ -1,3 +1,5 @@
+from datetime import datetime, timedelta, timezone
+
 import pytest
 
 from tests.conftest import register_and_login
@@ -10,7 +12,7 @@ def place(client, auth_headers):
     }).json()
 
 
-def _book(client, headers, place, check_in="2027-07-01", check_out="2027-07-04", guests=1):
+def _book(client, headers, place, check_in="2099-07-01", check_out="2099-07-04", guests=1):
     return client.post("/api/bookings", headers=headers, json={
         "place_id": place["id"], "guests": guests,
         "check_in": f"{check_in}T00:00:00Z", "check_out": f"{check_out}T00:00:00Z",
@@ -25,7 +27,7 @@ def _pay(client, headers, booking_id):
     return intent
 
 
-@pytest.mark.parametrize("check_out", ["2027-07-01", "2027-06-28"])
+@pytest.mark.parametrize("check_out", ["2099-07-01", "2099-06-28"])
 def test_check_out_must_be_after_check_in(client, auth_headers, place, check_out):
     assert _book(client, auth_headers, place, check_out=check_out).status_code == 422
 
@@ -38,9 +40,9 @@ def test_guest_count_must_fit_the_place(client, auth_headers, place, guests):
 def test_paid_dates_cannot_be_booked_again(client, auth_headers, place):
     _pay(client, auth_headers, _book(client, auth_headers, place).json()["id"])
     other = register_and_login(client, name="Bob", email="bob@example.com")
-    assert _book(client, other, place, "2027-07-03", "2027-07-06").status_code == 409
+    assert _book(client, other, place, "2099-07-03", "2099-07-06").status_code == 409
     # Checking in on the day the previous guest checks out is fine.
-    assert _book(client, other, place, "2027-07-04", "2027-07-06").status_code == 201
+    assert _book(client, other, place, "2099-07-04", "2099-07-06").status_code == 201
 
 
 def test_second_payment_for_overlapping_dates_is_refused(client, auth_headers, place):
@@ -79,3 +81,14 @@ def test_cannot_pay_for_someone_elses_booking(client, auth_headers, place):
 def test_listing_numbers_must_be_positive(client, auth_headers, field, value):
     body = {"title": "Loft", "address": "Gangtok", "price": 10, "max_guests": 1, field: value}
     assert client.post("/api/places", headers=auth_headers, json=body).status_code == 422
+
+
+def test_past_dates_cannot_be_booked(client, auth_headers, place):
+    assert _book(client, auth_headers, place, "2020-01-01", "2020-01-03").status_code == 422
+
+
+def test_yesterday_is_allowed_for_visitors_behind_utc(client, auth_headers, place):
+    # "Today" in the Americas can still be "yesterday" in UTC.
+    start = datetime.now(timezone.utc).date() - timedelta(days=1)
+    res = _book(client, auth_headers, place, str(start), str(start + timedelta(days=3)))
+    assert res.status_code == 201

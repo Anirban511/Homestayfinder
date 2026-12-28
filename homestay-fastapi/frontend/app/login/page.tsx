@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useState } from "react";
 import { useAuth } from "@/lib/auth-context";
+import { nextPath } from "@/lib/next";
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -17,7 +18,7 @@ export default function LoginPage() {
     setError("");
     try {
       await login(email, password);
-      router.push("/listings");
+      router.push(nextPath());
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed");
     }
@@ -35,7 +36,8 @@ export default function LoginPage() {
         <button className="btn w-full mt-2">Login</button>
       </form>
       <p className="text-sm text-gray-500 mt-3 text-center">
-        No account? <Link href="/register" className="text-primary">Register</Link>
+        No account? <Link href="/register" className="text-primary"
+                   onClick={(e) => { e.preventDefault(); router.push(`/register${window.location.search}`); }}>Register</Link>
       </p>
     </div>
   );

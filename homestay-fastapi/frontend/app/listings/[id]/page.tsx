@@ -19,6 +19,9 @@ export default function PlaceDetailPage() {
   const [guests, setGuests] = useState("1");
   const [status, setStatus] = useState("");
   const [loadError, setLoadError] = useState("");
+  const [busy, setBusy] = useState(false);
+  // The visitor's own calendar date, as yyyy-mm-dd.
+  const today = new Date().toLocaleDateString("en-CA");
 
   useEffect(() => {
     if (Number.isNaN(id)) setLoadError("Listing not found");
@@ -29,7 +32,8 @@ export default function PlaceDetailPage() {
   // then confirmed (stub mode succeeds instantly).
   async function bookAndPay(e: React.FormEvent) {
     e.preventDefault();
-    if (!user) { router.push("/login"); return; }
+    if (!user) { router.push(`/login?next=/listings/${id}`); return; }
+    setBusy(true);  // stops a double click from booking twice
     setStatus("Creating booking...");
     try {
       const booking = await api.createBooking(
@@ -42,6 +46,7 @@ export default function PlaceDetailPage() {
       router.push("/bookings");
     } catch (err) {
       setStatus(err instanceof Error ? err.message : "Something went wrong");
+      setBusy(false);
     }
   }
 
@@ -65,15 +70,17 @@ export default function PlaceDetailPage() {
         )}
       </div>
 
-      <form onSubmit={bookAndPay} className="card h-fit">
+      <form onSubmit={bookAndPay} noValidate={!user} className="card h-fit">
         <p className="text-xl mb-4"><span className="font-bold">${place.price}</span> / night</p>
         <label className="text-sm text-gray-600">Check in</label>
-        <input type="date" value={checkIn} onChange={(e) => setCheckIn(e.target.value)} required />
+        <input type="date" min={today} value={checkIn} onChange={(e) => setCheckIn(e.target.value)} required />
         <label className="text-sm text-gray-600">Check out</label>
-        <input type="date" value={checkOut} onChange={(e) => setCheckOut(e.target.value)} required />
+        <input type="date" min={checkIn || today} value={checkOut} onChange={(e) => setCheckOut(e.target.value)} required />
         <label className="text-sm text-gray-600">Guests</label>
         <input type="number" min={1} max={place.max_guests} value={guests} onChange={(e) => setGuests(e.target.value)} />
-        <button className="btn w-full mt-4">Book &amp; pay</button>
+        <button className="btn w-full mt-4" disabled={busy}>
+          {!user ? "Log in to book" : busy ? "Booking..." : "Book & pay"}
+        </button>
         {status && <p className="text-sm mt-3 text-gray-600">{status}</p>}
         <p className="text-xs text-amber-700 bg-amber-50 rounded-lg p-2 mt-3">
           Demo payment mode: no real card is charged.

@@ -81,7 +81,7 @@ cd homestay-fastapi/backend
 pytest
 ```
 
-The 37 tests cover auth, listings, search, booking rules, payments (including
+The 39 tests cover auth, listings, search, booking rules, payments (including
 the Stripe code path with the Stripe API faked), messaging, notifications,
 admin access, rate limiting and configuration. CI runs them on SQLite and
 PostgreSQL, and typechecks and builds the frontend.

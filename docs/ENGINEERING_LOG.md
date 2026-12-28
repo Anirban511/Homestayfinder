@@ -59,7 +59,7 @@ Render sign-up was blocked, so the API also has to run as a Vercel function.
 
 | Before | After |
 |---|---|
-| 8 tests, SQLite only, run by hand | 37 tests, SQLite and PostgreSQL, run in CI |
+| 8 tests, SQLite only, run by hand | 39 tests, SQLite and PostgreSQL, run in CI |
 
 - Rate-limit counters leaked between tests; once the suite passed 100 requests,
   unrelated tests failed with 429. They are now reset for each test.
@@ -77,6 +77,15 @@ accounts were deleted afterwards.
 
 A new database is empty, so every search returned nothing. `seed_demo.py` adds
 listings marked "Sample:". The tradeoff: their demo host never answers messages.
+
+## Found by booking on the live site
+
+| What was breaking | Change | Tradeoff |
+|---|---|---|
+| Dates in the past could be booked | 422, with one day of slack for time zones | A booking for yesterday is still accepted |
+| A double click could book twice | Button disabled while working | Guards the page only; the API still accepts two identical unpaid requests |
+| Logging in from a listing lost your place | Return to the listing; only listing paths accepted | The chosen dates are not kept |
+| "My trips" ran one query per booking | `joinedload` | None |
 
 ## Not yet verified
 

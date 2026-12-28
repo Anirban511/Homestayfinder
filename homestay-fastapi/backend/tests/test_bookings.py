@@ -5,8 +5,8 @@ def test_booking_and_payment_flow(client, auth_headers):
 
     booking = client.post("/api/bookings", headers=auth_headers, json={
         "place_id": place["id"],
-        "check_in": "2026-07-01T00:00:00",
-        "check_out": "2026-07-04T00:00:00",
+        "check_in": "2099-07-01T00:00:00",
+        "check_out": "2099-07-04T00:00:00",
         "guests": 2,
     }).json()
     assert booking["price"] == 300.0          # 3 nights * 100
